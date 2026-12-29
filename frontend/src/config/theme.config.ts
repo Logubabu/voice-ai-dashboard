@@ -1,0 +1,75 @@
+export const themeConfig = {
+  typography: {
+    fontSans: '"Inter", system-ui, -apple-system, sans-serif',
+  },
+  radius: "0.75rem",
+  light: {
+    background: "0 0% 99%",
+    foreground: "224 71% 4%",
+    card: "0 0% 100%",
+    cardForeground: "224 71% 4%",
+    primary: "252 87% 60%",
+    primaryForeground: "0 0% 100%",
+    secondary: "220 14% 96%",
+    secondaryForeground: "220 9% 25%",
+    accent: "199 89% 48%",
+    accentForeground: "0 0% 100%",
+    muted: "220 14% 95%",
+    mutedForeground: "220 9% 46%",
+    border: "220 13% 90%",
+    success: "142 71% 40%",
+    warning: "38 92% 50%",
+    destructive: "0 84% 60%",
+    destructiveForeground: "0 0% 100%",
+    info: "199 89% 48%",
+  },
+  dark: {
+    background: "224 25% 7%",
+    foreground: "210 20% 96%",
+    card: "224 22% 10%",
+    cardForeground: "210 20% 96%",
+    primary: "252 90% 68%",
+    primaryForeground: "224 25% 7%",
+    secondary: "224 18% 15%",
+    secondaryForeground: "210 20% 90%",
+    accent: "199 89% 54%",
+    accentForeground: "224 25% 7%",
+    muted: "224 18% 14%",
+    mutedForeground: "215 16% 62%",
+    border: "224 18% 18%",
+    success: "142 69% 48%",
+    warning: "38 92% 54%",
+    destructive: "0 72% 56%",
+    destructiveForeground: "0 0% 100%",
+    info: "199 89% 54%",
+  },
+} as const;
+
+export function applyThemeTokens(mode: "light" | "dark"): void {
+  const tokens = themeConfig[mode];
+  const root = document.documentElement;
+  root.classList.toggle("dark", mode === "dark");
+  const map: Record<string, string> = {
+    "--background": tokens.background,
+    "--foreground": tokens.foreground,
+    "--card": tokens.card,
+    "--card-foreground": tokens.cardForeground,
+    "--primary": tokens.primary,
+    "--primary-foreground": tokens.primaryForeground,
+    "--secondary": tokens.secondary,
+    "--secondary-foreground": tokens.secondaryForeground,
+    "--accent": tokens.accent,
+    "--accent-foreground": tokens.accentForeground,
+    "--muted": tokens.muted,
+    "--muted-foreground": tokens.mutedForeground,
+    "--border": tokens.border,
+    "--success": tokens.success,
+    "--warning": tokens.warning,
+    "--destructive": tokens.destructive,
+    "--destructive-foreground": tokens.destructiveForeground,
+    "--info": tokens.info,
+    "--radius": themeConfig.radius,
+    "--font-sans": themeConfig.typography.fontSans,
+  };
+  Object.entries(map).forEach(([key, value]) => root.style.setProperty(key, value));
+}

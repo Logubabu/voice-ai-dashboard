@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 224 25% 7%;
+  --foreground: 210 20% 96%;
+  --card: 224 22% 10%;
+  --card-foreground: 210 20% 96%;
+  --primary: 252 90% 68%;
+  --primary-foreground: 224 25% 7%;
+  --secondary: 224 18% 15%;
+  --secondary-foreground: 210 20% 90%;
+  --accent: 199 89% 54%;
+  --accent-foreground: 224 25% 7%;
+  --muted: 224 18% 14%;
+  --muted-foreground: 215 16% 62%;
+  --border: 224 18% 18%;
+  --success: 142 69% 48%;
+  --warning: 38 92% 54%;
+  --destructive: 0 72% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 199 89% 54%;
+  --radius: 0.75rem;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}

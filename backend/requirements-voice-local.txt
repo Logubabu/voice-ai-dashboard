@@ -1,0 +1,7 @@
+# Optional local open-source Voice AI & RAG extras (installed in local-ai image / host)
+# pipecat-ai[webrtc,websocket,silero]>=0.0.104
+# faster-whisper>=1.1.0
+# sentence-transformers>=3.3.0
+# qdrant-client>=1.12.0
+# redis>=5.2.0
+# aiortc>=1.10.0
