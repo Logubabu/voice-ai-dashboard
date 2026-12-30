@@ -1,4 +1,4 @@
-# Migration Plan — Legacy Sharyx to Mithra Voice AI
+# Migration Plan — Mithra Voice AI
 
 **Company:** UNIQ MIND TECH  
 **Product:** Mithra Voice AI

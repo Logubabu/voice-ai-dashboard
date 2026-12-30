@@ -10,12 +10,15 @@ import { Badge, Button } from "@/components/ui";
 
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, organization, publicConfig, logout } = useAuthStore();
+  const { user, organization, role, publicConfig, logout } = useAuthStore();
   const { mode, toggle } = useThemeStore();
   const navigate = useNavigate();
 
   const paymentEnabled = Boolean(publicConfig?.payment_enabled);
-  const visibleNav = navigationItems.filter((item) => !item.requiresPayment || paymentEnabled);
+  const isAdmin = role === "admin" || role === "super_admin";
+  const visibleNav = navigationItems.filter(
+    (item) => (!item.requiresPayment || paymentEnabled) && (!item.adminOnly || isAdmin),
+  );
   const productName = publicConfig?.app_name || brandConfig.productName;
   const companyName = publicConfig?.company_name || brandConfig.companyName;
 

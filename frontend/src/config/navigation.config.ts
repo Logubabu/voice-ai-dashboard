@@ -9,6 +9,7 @@ import {
   Mic,
   Plug,
   Settings,
+  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -18,6 +19,7 @@ export interface NavItem {
   path: string;
   icon: LucideIcon;
   requiresPayment?: boolean;
+  adminOnly?: boolean;
 }
 
 export const navigationItems: NavItem[] = [
@@ -28,6 +30,7 @@ export const navigationItems: NavItem[] = [
   { label: "Conversations", path: "/conversations", icon: MessageSquare },
   { label: "Analytics", path: "/analytics", icon: Activity },
   { label: "Integrations", path: "/integrations", icon: Plug },
+  { label: "Users", path: "/users", icon: UserCog, adminOnly: true },
   { label: "Team Management", path: "/team", icon: Users },
   { label: "API Keys", path: "/api-keys", icon: KeyRound },
   { label: "Billing", path: "/billing", icon: CreditCard, requiresPayment: true },

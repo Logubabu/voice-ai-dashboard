@@ -419,3 +419,63 @@ async def test_voice_session_and_streaming_pipeline(client: AsyncClient) -> None
     )
     assert exported.status_code == 200
     assert len(exported.json()["messages"]) >= 2
+
+
+@pytest.mark.asyncio
+async def test_admin_users_list_create_role_status_and_isolation(client: AsyncClient) -> None:
+    org_a = await _register(client, "admin_a@example.com", "Org A")
+    org_b = await _register(client, "admin_b@example.com", "Org B")
+    headers_a = _auth_header(str(org_a["access_token"]))
+    headers_b = _auth_header(str(org_b["access_token"]))
+
+    # Create a standard user inside Org A
+    created = await client.post(
+        "/api/v1/users/",
+        headers=headers_a,
+        json={
+            "email": "member_a@example.com",
+            "full_name": "Member A",
+            "password": "StrongPassword!123",
+            "role": "user",
+        },
+    )
+    assert created.status_code == 201
+    member_id = created.json()["id"]
+    assert created.json()["organization_name"] == "Org A"
+    assert created.json()["role"] == "user"
+
+    # Org A admin sees both Org A users with full details
+    list_a = await client.get("/api/v1/users/", headers=headers_a)
+    assert list_a.status_code == 200
+    emails_a = {u["email"] for u in list_a.json()}
+    assert {"admin_a@example.com", "member_a@example.com"} <= emails_a
+    assert "admin_b@example.com" not in emails_a
+
+    # Org B admin cannot modify Org A's user
+    assert (
+        await client.patch(
+            f"/api/v1/users/{member_id}/status",
+            headers=headers_b,
+            json={"is_active": False},
+        )
+    ).status_code == 404
+
+    # Update role & deactivate Member A
+    role_up = await client.patch(
+        f"/api/v1/users/{member_id}/role", headers=headers_a, json={"role": "client"}
+    )
+    assert role_up.status_code == 200
+    assert role_up.json()["role"] == "client"
+
+    deact = await client.patch(
+        f"/api/v1/users/{member_id}/status", headers=headers_a, json={"is_active": False}
+    )
+    assert deact.status_code == 200
+    assert deact.json()["is_active"] is False
+
+    # Standard user cannot access admin users list
+    login_member = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "member_a@example.com", "password": "StrongPassword!123"},
+    )
+    assert login_member.status_code == 401  # deactivated

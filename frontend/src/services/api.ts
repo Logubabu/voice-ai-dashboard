@@ -1,6 +1,7 @@
 import axios from "axios";
 import { apiConfig } from "@/config/api.config";
 import type {
+  AdminUserItem,
   Agent,
   AnalyticsOverview,
   ApiKeyItem,
@@ -156,6 +157,21 @@ export const teamApi = {
 export const userApi = {
   updateProfile: async (payload: { full_name: string }): Promise<User> =>
     (await http.patch("/users/me", payload)).data,
+  list: async (params?: {
+    search?: string;
+    role?: string;
+    is_active?: boolean;
+  }): Promise<AdminUserItem[]> => (await http.get("/users/", { params })).data,
+  create: async (payload: {
+    email: string;
+    full_name: string;
+    password: string;
+    role: string;
+  }): Promise<AdminUserItem> => (await http.post("/users/", payload)).data,
+  setStatus: async (userId: string, is_active: boolean): Promise<User> =>
+    (await http.patch(`/users/${userId}/status`, { is_active })).data,
+  setRole: async (userId: string, role: string): Promise<User> =>
+    (await http.patch(`/users/${userId}/role`, { role })).data,
 };
 
 export const billingApi = {

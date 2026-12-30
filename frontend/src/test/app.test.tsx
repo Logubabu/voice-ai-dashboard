@@ -12,12 +12,15 @@ describe("Mithra Voice AI Frontend", () => {
     expect(brandConfig.productName).toBe("Mithra Voice AI");
   });
 
-  it("gates billing navigation behind payment feature flag", () => {
+  it("gates billing behind payment flag and exposes Users page to admins", () => {
     const billingItem = navigationItems.find((i) => i.path === "/billing");
     expect(billingItem?.requiresPayment).toBe(true);
-    const visibleInFreeMode = navigationItems.filter((i) => !i.requiresPayment);
-    expect(visibleInFreeMode.some((i) => i.path === "/billing")).toBe(false);
-    expect(visibleInFreeMode.length).toBeGreaterThanOrEqual(10);
+    const usersItem = navigationItems.find((i) => i.path === "/users");
+    expect(usersItem?.adminOnly).toBe(true);
+    const visibleForAdmin = navigationItems.filter((i) => !i.requiresPayment);
+    expect(visibleForAdmin.some((i) => i.path === "/users")).toBe(true);
+    expect(visibleForAdmin.some((i) => i.path === "/billing")).toBe(false);
+    expect(visibleForAdmin.length).toBeGreaterThanOrEqual(11);
   });
 
   it("formats real latency and duration without fabricating missing values", () => {

@@ -14,6 +14,7 @@ import { OverviewPage } from "@/pages/OverviewPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { TeamPage } from "@/pages/TeamPage";
+import { UsersPage } from "@/pages/UsersPage";
 import { useAuthStore } from "@/stores/authStore";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -59,6 +60,7 @@ export function App() {
           <Route path="/conversations" element={<ConversationsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/integrations" element={<IntegrationsPage />} />
+          <Route path="/users" element={<UsersPage />} />
           <Route path="/team" element={<TeamPage />} />
           <Route path="/api-keys" element={<ApiKeysPage />} />
           {paymentEnabled && <Route path="/billing" element={<BillingPage />} />}

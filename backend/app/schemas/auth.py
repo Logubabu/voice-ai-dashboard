@@ -76,6 +76,33 @@ class UserStatusUpdateRequest(BaseModel):
     is_active: bool
 
 
+class AdminUserCreateRequest(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=150)
+    password: str = Field(min_length=8, max_length=128)
+    role: str = Field(default="user", pattern="^(super_admin|admin|client|user)$")
+
+
+class AdminUserRoleUpdateRequest(BaseModel):
+    role: str = Field(pattern="^(super_admin|admin|client|user)$")
+
+
+class AdminUserDetailResponse(BaseModel):
+    id: str
+    email: EmailStr
+    full_name: str
+    role: str
+    is_active: bool
+    is_email_verified: bool
+    avatar_url: str | None = None
+    organization_id: str | None = None
+    organization_name: str | None = None
+    sessions_count: int = 0
+    last_login_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
 class OrganizationUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
     settings: dict[str, object] | None = None

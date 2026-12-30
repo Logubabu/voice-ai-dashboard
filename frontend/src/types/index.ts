@@ -9,6 +9,14 @@ export interface User {
   created_at: string;
 }
 
+export interface AdminUserItem extends User {
+  organization_id: string | null;
+  organization_name: string | null;
+  sessions_count: number;
+  last_login_at: string | null;
+  updated_at: string;
+}
+
 export interface Organization {
   id: string;
   name: string;

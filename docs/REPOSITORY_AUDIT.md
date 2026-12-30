@@ -9,19 +9,19 @@
 
 ## 1. Executive Summary
 
-The legacy repository (**Sharyx Voice AI**) is a multi-tier SaaS platform spanning **2,184 files** across three runtime tiers plus infrastructure:
+The legacy repository (**Mithra Voice AI**) is a multi-tier SaaS platform spanning **2,184 files** across three runtime tiers plus infrastructure:
 
 | Directory | Stack / Role | Files | Key Observation |
 | --- | --- | ---: | --- |
 | `backend/` | NestJS 11 + TypeScript 5.8 + TypeORM 0.3 + PostgreSQL + BullMQ | 607 | ~65 controllers, ~92 services, dual legacy/V2 billing schemas, 33 migrations, ~35 ad-hoc debug scripts, committed `.env` and service account JSON files |
 | `frontend/` | React 18 + Vite + TypeScript + Tailwind v4 + Wouter + Radix/shadcn | 238 | Primary dashboard + super-admin portal + public marketing site + embeddable widget scripts; `AgentBuilder.tsx` is 8,472 lines |
-| `client-dashboard/` | React + Vite + TypeScript + Tailwind v4 + Wouter (`@workspace/sharyx-dashboard`) | 142 | White-label client portal duplicating `frontend/` (`CreateAgent.tsx` is 7,956 lines); includes mocked pages (`Customers`, `AuditLogs`, `AIInsights`, `VqaVoice`) |
+| `client-dashboard/` | React + Vite + TypeScript + Tailwind v4 + Wouter (`@workspace/mithra-dashboard`) | 142 | White-label client portal duplicating `frontend/` (`CreateAgent.tsx` is 7,956 lines); includes mocked pages (`Customers`, `AuditLogs`, `AIInsights`, `VqaVoice`) |
 | `core/` | Forked `pipecat-ai` (0.0.102–0.0.104) + FastAPI voice servers | ~900+ | Actual voice engine lives in `core/examples/quickstart/`: `telephonic_bot.py` (14,391 lines) and `webcall_bot.py` (2,420 lines) |
 | `voice-agent/` | AWS CodeBuild spec (`buildspec.yml`) only | 1 | Builds `core/Dockerfile` |
 | `gemini_vertex/` | Committed GCP Service Account JSON key file | 1 | **Security critical** — excluded from migration |
 | `infrastructure/` | Custom FreeSWITCH + `mod_audio_stream` + 4 Terraform workspaces | ~100 | `ap-south-1-uat`, `ap-south-1-uat-v2`, `us-east-1-prod-v2`, `us-west-1-prod` |
 | `terraform/` | Monitoring (AMP, Grafana, YACE) + duplicated `ecs.tf`/`iam.tf` | ~15 | Terraform bug in `modules/secrets/main.tf` (`ignore_changes` on wrong resource) |
-| `docs/` | VitePress documentation (`cloud.sharyx.tech`) | 49 | 30 API docs, 6 guide docs, 5 duplicate/unlinked guides |
+| `docs/` | VitePress documentation (`cloud.uniqmindtech.com`) | 49 | 30 API docs, 6 guide docs, 5 duplicate/unlinked guides |
 | `.github/workflows/` | 9 deploy-only GitHub Actions workflows | 9 | **Zero** automated tests, lint, type-checks, or security scans |
 | `staging/` & `scripts/` | Staged Prometheus/PgBouncer snippets & ad-hoc ops scripts | 15 | Hardcoded DB/Grafana credentials in scripts |
 
@@ -33,9 +33,9 @@ The legacy repository (**Sharyx Voice AI**) is a multi-tier SaaS platform spanni
 
 | Severity | Finding | Legacy Locations | Remediation in Mithra Voice AI |
 | --- | --- | --- | --- |
-| **CRITICAL** | Committed GCP Service Account JSON keys | `gemini_vertex/gen-lang-client-*.json`, `backend/src/gen-lang-client-*.json`, `backend/src/sharyx-new-sheets-key.json` (copied into `backend/Dockerfile`) | Removed completely; env-var only, excluded via `.gitignore` |
+| **CRITICAL** | Committed GCP Service Account JSON keys | `gemini_vertex/gen-lang-client-*.json`, `backend/src/gen-lang-client-*.json`, `backend/src/mithra-new-sheets-key.json` (copied into `backend/Dockerfile`) | Removed completely; env-var only, excluded via `.gitignore` |
 | **CRITICAL** | Un-ignored `.env` files committed in repo | `.gitignore` (`!backend/.env`, `!frontend/.env`, `!client-dashboard/.env`, `!core/examples/quickstart/.env`, `!core/examples/quickstart/telephonic/.env`) | Strict `.gitignore` blocking all `.env*` except `.env.example` |
-| **CRITICAL** | Plaintext API keys & AWS IAM keys in IaC/docs | `Configuring New AWS Account Setup.md`, `sharyx-infrastructure.yml`, all 4 `infrastructure/terraform/*/ecs.tf`, `fix_uat_credentials.ps1`, `setup_pgbouncer.sh`, `scripts/*.js` | Environment variables only; zero defaults for secrets |
+| **CRITICAL** | Plaintext API keys & AWS IAM keys in IaC/docs | `Configuring New AWS Account Setup.md`, `mithra-infrastructure.yml`, all 4 `infrastructure/terraform/*/ecs.tf`, `fix_uat_credentials.ps1`, `setup_pgbouncer.sh`, `scripts/*.js` | Environment variables only; zero defaults for secrets |
 | **CRITICAL** | Reversible AES password encryption + plaintext stdout logging | `backend/src/Service/Auth/Auth.service.ts` | Replaced with **Argon2id** hashing (`argon2-cffi`); passwords never logged |
 | **CRITICAL** | Broken admin authorization check | `modules/billing/billing-v2.controller.ts` (`JSON.stringify(req.user).includes('admin')`) | Strict RBAC dependency checking persisted role codes |
 | **CRITICAL** | Commented-out Super Admin guard | `Auth/PlatformEmployee.controller.ts` | Enforced RBAC on every admin route |
