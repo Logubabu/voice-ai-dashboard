@@ -23,12 +23,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   organization: null,
   role: "user",
-  accessToken: sessionStorage.getItem("mithra_access_token"),
+  accessToken: localStorage.getItem("mithra_access_token"),
   publicConfig: null,
   initialized: false,
 
   setSession: ({ access_token, user, organization, role }) => {
-    sessionStorage.setItem("mithra_access_token", access_token);
+    localStorage.setItem("mithra_access_token", access_token);
     set({
       accessToken: access_token,
       user,
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         initialized: true,
       });
     } catch {
-      sessionStorage.removeItem("mithra_access_token");
+      localStorage.removeItem("mithra_access_token");
       set({ user: null, organization: null, accessToken: null, initialized: true });
     }
   },
@@ -65,7 +65,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       // ignore network failure on logout
     }
-    sessionStorage.removeItem("mithra_access_token");
+    localStorage.removeItem("mithra_access_token");
     set({ user: null, organization: null, accessToken: null });
   },
 }));

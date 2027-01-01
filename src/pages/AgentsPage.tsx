@@ -224,6 +224,10 @@ export function AgentsPage() {
               >
                 <option value="faster_whisper">faster-whisper (Local OSS)</option>
                 <option value="tiny_asr">Tiny ASR (Local Low-Latency OSS)</option>
+                <option value="sherpa_onnx">Sherpa-ONNX (Local OSS)</option>
+                <option value="vosk">Vosk (Local OSS)</option>
+                <option value="moonshine">Moonshine (Local OSS)</option>
+                <option value="qwen3_asr">Qwen3-ASR (Self-Hosted OSS)</option>
                 <option value="whisper_cpp">whisper.cpp (Local OSS)</option>
                 <option value="sarvam">Sarvam (Optional Multilingual)</option>
                 <option value="groq">Groq Whisper (Optional)</option>

@@ -25,12 +25,45 @@ export const http = axios.create({
 });
 
 http.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem("mithra_access_token");
+  const token = localStorage.getItem("mithra_access_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+let refreshPromise: Promise<string | null> | null = null;
+http.interceptors.response.use(
+  (res) => res,
+  async (err) => {
+    const original = err.config as (typeof err.config & { _retry?: boolean }) | undefined;
+    if (err.response?.status === 401 && original && !original._retry && !String(original.url).includes("/auth/")) {
+      original._retry = true;
+      try {
+        if (!refreshPromise) {
+          refreshPromise = http
+            .post<{ access_token: string }>("/auth/refresh", {})
+            .then((r) => {
+              localStorage.setItem("mithra_access_token", r.data.access_token);
+              return r.data.access_token;
+            })
+            .catch(() => null)
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        const nextToken = await refreshPromise;
+        if (nextToken) {
+          original.headers.Authorization = `Bearer ${nextToken}`;
+          return http(original);
+        }
+      } catch {
+        // fall through
+      }
+    }
+    return Promise.reject(err);
+  }
+);
 
 export const publicApi = {
   getConfig: async (): Promise<PublicConfig> => (await http.get("/config/public")).data,
