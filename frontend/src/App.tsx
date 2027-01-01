@@ -8,13 +8,18 @@ import { ApiKeysPage } from "@/pages/ApiKeysPage";
 import { LoginPage, RegisterPage } from "@/pages/AuthPages";
 import { BillingPage } from "@/pages/BillingPage";
 import { ConversationsPage } from "@/pages/ConversationsPage";
+import { CrmPage } from "@/pages/CrmPage";
 import { IntegrationsPage } from "@/pages/IntegrationsPage";
 import { KnowledgeBasePage } from "@/pages/KnowledgeBasePage";
 import { OverviewPage } from "@/pages/OverviewPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { SettingsPage } from "@/pages/SettingsPage";
+import { SubscriptionsPage } from "@/pages/SubscriptionsPage";
 import { TeamPage } from "@/pages/TeamPage";
+import { TelecallingPage } from "@/pages/TelecallingPage";
+import { UptimePage } from "@/pages/UptimePage";
 import { UsersPage } from "@/pages/UsersPage";
+import { VoiceBridgePage } from "@/pages/VoiceBridgePage";
 import { useAuthStore } from "@/stores/authStore";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -56,10 +61,15 @@ export function App() {
           <Route path="/" element={<OverviewPage />} />
           <Route path="/agents" element={<AgentsPage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/telecalling" element={<TelecallingPage />} />
+          <Route path="/voice-bridge" element={<VoiceBridgePage />} />
+          <Route path="/uptime" element={<UptimePage />} />
+          <Route path="/crm" element={<CrmPage />} />
           <Route path="/knowledge-base" element={<KnowledgeBasePage />} />
           <Route path="/conversations" element={<ConversationsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/integrations" element={<IntegrationsPage />} />
+          <Route path="/subscriptions" element={<SubscriptionsPage />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/team" element={<TeamPage />} />
           <Route path="/api-keys" element={<ApiKeysPage />} />

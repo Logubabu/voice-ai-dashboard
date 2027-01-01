@@ -9,7 +9,7 @@ import { formatDuration, formatLatency } from "@/utils";
 describe("Mithra Voice AI Frontend", () => {
   it("loads centralized branding configuration", () => {
     expect(brandConfig.companyName).toBe("UNIQ MIND TECH");
-    expect(brandConfig.productName).toBe("Mithra Voice AI");
+    expect(brandConfig.productName).toBe("MITHRA AI");
   });
 
   it("gates billing behind payment flag and exposes Users page to admins", () => {
