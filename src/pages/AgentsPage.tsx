@@ -37,6 +37,7 @@ export function AgentsPage() {
   const [llmModel, setLlmModel] = useState("llama3.2:3b");
   const [sttProvider, setSttProvider] = useState("faster_whisper");
   const [ttsProvider, setTtsProvider] = useState("piper");
+  const [noiseCancellation, setNoiseCancellation] = useState("rnnoise");
   const [kbId, setKbId] = useState("");
 
   const { data: agents = [], isLoading } = useQuery({
@@ -53,6 +54,7 @@ export function AgentsPage() {
   const llmOptions = providers.filter((p) => p.category === "llm");
   const sttOptions = providers.filter((p) => p.category === "stt");
   const ttsOptions = providers.filter((p) => p.category === "tts");
+  const ncOptions = providers.filter((p) => p.category === "noise_cancellation");
 
   const resetForm = () => {
     setEditingAgentId(null);
@@ -260,6 +262,24 @@ export function AgentsPage() {
                   ttsOptions.map((p) => (
                     <option key={p.name} value={p.name}>
                       {p.name} ({p.healthy ? "Ready" : p.is_paid ? "Optional Paid" : "OSS"})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">Noise Cancellation</label>
+              <select
+                value={noiseCancellation}
+                onChange={(e) => setNoiseCancellation(e.target.value)}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                {ncOptions.length === 0 ? (
+                  <option value={noiseCancellation}>{noiseCancellation}</option>
+                ) : (
+                  ncOptions.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.enabled ? "Active" : "OSS"})
                     </option>
                   ))
                 )}
