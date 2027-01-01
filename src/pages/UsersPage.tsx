@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
-import { userApi } from "@/services/api";
+import { Bot, Plus, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { agentApi, userApi } from "@/services/api";
 import type { AdminUserItem } from "@/types";
 import { extractApiError, formatDate } from "@/utils";
 import { Badge, Button, Card, EmptyState, Input, PageHeader } from "@/components/ui";
@@ -17,7 +17,44 @@ export function UsersPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newRole, setNewRole] = useState("user");
+  const [assignedAgentIds, setAssignedAgentIds] = useState<string[]>([]);
+  const [agentSavedMsg, setAgentSavedMsg] = useState("");
   const [error, setError] = useState("");
+
+  const { data: rawAgents = [] } = useQuery({
+    queryKey: ["agents"],
+    queryFn: agentApi.list,
+  });
+  const allAgents = rawAgents.filter((ag) => ag.is_active);
+
+  const { data: userAgentData } = useQuery({
+    queryKey: ["user-agents", selectedUser?.id],
+    queryFn: () => userApi.getAgents(selectedUser!.id),
+    enabled: Boolean(selectedUser?.id),
+  });
+
+  useEffect(() => {
+    setAssignedAgentIds(userAgentData?.agent_ids ?? []);
+    setAgentSavedMsg("");
+  }, [userAgentData, selectedUser?.id]);
+
+  const assignAgentsMut = useMutation({
+    mutationFn: ({ userId, agentIds }: { userId: string; agentIds: string[] }) =>
+      userApi.setAgents(userId, agentIds),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["user-agents", selectedUser?.id] });
+      setAgentSavedMsg("Voice agents updated.");
+      setError("");
+    },
+    onError: (err) => setError(extractApiError(err, "Unable to assign voice agents.")),
+  });
+
+  const toggleAgentId = (agentId: string) => {
+    setAgentSavedMsg("");
+    setAssignedAgentIds((prev) =>
+      prev.includes(agentId) ? prev.filter((id) => id !== agentId) : [...prev, agentId]
+    );
+  };
 
   const { data: users = [], isLoading, isError } = useQuery({
     queryKey: ["admin-users", search, roleFilter, statusFilter],
@@ -306,6 +343,44 @@ export function UsersPage() {
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">Updated At</dt>
                   <dd>{formatDate(selectedUser.updated_at)}</dd>
+                </div>
+                <div className="border-t border-border pt-3">
+                  <div className="mb-2 flex items-center gap-1.5 font-semibold">
+                    <Bot className="h-3.5 w-3.5 text-primary" /> Assigned Voice Agents
+                  </div>
+                  {allAgents.length === 0 ? (
+                    <p className="text-muted-foreground">No voice agents available.</p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {allAgents.map((ag) => (
+                        <label key={ag.id} className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={assignedAgentIds.includes(ag.id)}
+                            onChange={() => toggleAgentId(ag.id)}
+                          />
+                          <span>{ag.name}</span>
+                        </label>
+                      ))}
+                      <div className="pt-2 flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          disabled={assignAgentsMut.isPending}
+                          onClick={() =>
+                            assignAgentsMut.mutate({
+                              userId: selectedUser.id,
+                              agentIds: assignedAgentIds,
+                            })
+                          }
+                        >
+                          {assignAgentsMut.isPending ? "Saving..." : "Save Agents"}
+                        </Button>
+                        {agentSavedMsg && (
+                          <span className="text-emerald-500">{agentSavedMsg}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </dl>
             )}

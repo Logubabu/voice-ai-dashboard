@@ -21,7 +21,8 @@ interface LatencyState {
 }
 
 export function PlaygroundPage() {
-  const { data: agents = [] } = useQuery({ queryKey: ["agents"], queryFn: agentApi.list });
+  const { data: rawAgents = [] } = useQuery({ queryKey: ["agents"], queryFn: agentApi.list });
+  const agents = rawAgents.filter((a) => a.is_active);
   const accessToken = useAuthStore((s) => s.accessToken);
   const [selectedAgentId, setSelectedAgentId] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);

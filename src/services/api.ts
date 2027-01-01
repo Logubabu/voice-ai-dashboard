@@ -205,6 +205,10 @@ export const userApi = {
     (await http.patch(`/users/${userId}/status`, { is_active })).data,
   setRole: async (userId: string, role: string): Promise<User> =>
     (await http.patch(`/users/${userId}/role`, { role })).data,
+  getAgents: async (userId: string): Promise<{ agent_ids: string[] }> =>
+    (await http.get(`/users/${userId}/agents`)).data,
+  setAgents: async (userId: string, agentIds: string[]): Promise<{ agent_ids: string[] }> =>
+    (await http.put(`/users/${userId}/agents`, { agent_ids: agentIds })).data,
 };
 
 export const billingApi = {

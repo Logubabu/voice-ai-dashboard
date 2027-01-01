@@ -60,7 +60,7 @@ export function AgentsPage() {
     queryFn: publicApi.getProviderHealth,
   });
 
-  const providers = providerHealth?.providers ?? [];
+  const providers = (providerHealth?.providers ?? []).filter((p) => p.enabled);
   const llmOptions = providers.filter((p) => p.category === "llm");
   const sttOptions = providers.filter((p) => p.category === "stt");
   const ttsOptions = providers.filter((p) => p.category === "tts");
