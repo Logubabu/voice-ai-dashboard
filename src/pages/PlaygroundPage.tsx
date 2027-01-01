@@ -41,6 +41,7 @@ export function PlaygroundPage() {
 
   const wsRef = useRef<WebSocket | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (agents.length > 0 && !agents.some((a) => a.id === selectedAgentId)) {
@@ -79,6 +80,14 @@ export function PlaygroundPage() {
           if (data.welcome_message) {
             setMessages([{ role: "assistant", text: String(data.welcome_message) }]);
           }
+        } else if (type === "audio" && data.data_base64) {
+          if (audioRef.current) {
+            audioRef.current.pause();
+          }
+          const fmt = String(data.format || "wav");
+          const audio = new Audio(`data:audio/${fmt};base64,${String(data.data_base64)}`);
+          audioRef.current = audio;
+          void audio.play().catch(() => undefined);
         } else if (type === "transcript") {
           setMessages((prev) => [...prev, { role: "user", text: String(data.text || "") }]);
         } else if (type === "assistant_delta") {
