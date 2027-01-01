@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Pencil, Plus, Power, Trash2 } from "lucide-react";
-import { agentApi, kbApi } from "@/services/api";
+import { agentApi, kbApi, publicApi } from "@/services/api";
 import type { Agent } from "@/types";
 import { extractApiError } from "@/utils";
 import { Badge, Button, Card, EmptyState, Input, PageHeader, Textarea } from "@/components/ui";
@@ -44,6 +44,15 @@ export function AgentsPage() {
     queryFn: agentApi.list,
   });
   const { data: kbs = [] } = useQuery({ queryKey: ["kbs"], queryFn: kbApi.list });
+  const { data: providerHealth } = useQuery({
+    queryKey: ["provider-health"],
+    queryFn: publicApi.getProviderHealth,
+  });
+
+  const providers = providerHealth?.providers ?? [];
+  const llmOptions = providers.filter((p) => p.category === "llm");
+  const sttOptions = providers.filter((p) => p.category === "stt");
+  const ttsOptions = providers.filter((p) => p.category === "tts");
 
   const resetForm = () => {
     setEditingAgentId(null);
@@ -205,10 +214,15 @@ export function AgentsPage() {
                 onChange={(e) => setLlmProvider(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
-                <option value="ollama">Ollama (Local OSS Default)</option>
-                <option value="openai">OpenAI (Optional)</option>
-                <option value="gemini">Gemini (Optional)</option>
-                <option value="groq">Groq (Optional)</option>
+                {llmOptions.length === 0 ? (
+                  <option value={llmProvider}>{llmProvider}</option>
+                ) : (
+                  llmOptions.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.healthy ? "Ready" : p.is_paid ? "Optional Paid" : "OSS"})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div>
@@ -222,16 +236,15 @@ export function AgentsPage() {
                 onChange={(e) => setSttProvider(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
-                <option value="faster_whisper">faster-whisper (Local OSS)</option>
-                <option value="tiny_asr">Tiny ASR (Local Low-Latency OSS)</option>
-                <option value="sherpa_onnx">Sherpa-ONNX (Local OSS)</option>
-                <option value="vosk">Vosk (Local OSS)</option>
-                <option value="moonshine">Moonshine (Local OSS)</option>
-                <option value="qwen3_asr">Qwen3-ASR (Self-Hosted OSS)</option>
-                <option value="whisper_cpp">whisper.cpp (Local OSS)</option>
-                <option value="sarvam">Sarvam (Optional Multilingual)</option>
-                <option value="groq">Groq Whisper (Optional)</option>
-                <option value="deepgram">Deepgram (Optional)</option>
+                {sttOptions.length === 0 ? (
+                  <option value={sttProvider}>{sttProvider}</option>
+                ) : (
+                  sttOptions.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.healthy ? "Ready" : p.is_paid ? "Optional Paid" : "OSS"})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div>
@@ -241,12 +254,15 @@ export function AgentsPage() {
                 onChange={(e) => setTtsProvider(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
-                <option value="piper">Piper (Local OSS)</option>
-                <option value="omni_voice">Omni Voice (Local Multilingual OSS)</option>
-                <option value="sarvam">Sarvam Bulbul (Optional)</option>
-                <option value="elevenlabs">ElevenLabs (Optional)</option>
-                <option value="cartesia">Cartesia (Optional)</option>
-                <option value="openai">OpenAI TTS (Optional)</option>
+                {ttsOptions.length === 0 ? (
+                  <option value={ttsProvider}>{ttsProvider}</option>
+                ) : (
+                  ttsOptions.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.healthy ? "Ready" : p.is_paid ? "Optional Paid" : "OSS"})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div>
