@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PhoneCall, Plus } from "lucide-react";
+import { Check, Pencil, PhoneCall, Plus, X } from "lucide-react";
 import { http } from "@/services/api";
 
 interface CallRecord {
@@ -19,12 +19,16 @@ interface Campaign {
   name: string;
   status: string;
   agent_id: string;
+  consent_required: boolean;
 }
 
 export function TelecallingPage() {
   const qc = useQueryClient();
   const [callee, setCallee] = useState("");
   const [consent, setConsent] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editStatus, setEditStatus] = useState("draft");
 
   const { data: calls = [] } = useQuery({
     queryKey: ["telecalling-calls"],
@@ -50,15 +54,22 @@ export function TelecallingPage() {
     },
   });
 
+  const editCampaignMutation = useMutation({
+    mutationFn: async ({ id, name, status }: { id: string; name: string; status: string }) =>
+      (await http.patch(`/telecalling/campaigns/${id}`, { name, status })).data,
+    onSuccess: () => {
+      setEditingId(null);
+      void qc.invalidateQueries({ queryKey: ["telecalling-campaigns"] });
+    },
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">AI Voice Calling & Sales Agent</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage inbound/outbound calls, sales campaigns, consent rules, and call outcomes.
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold">AI Voice Calling & Sales Agent</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage inbound/outbound calls, sales campaigns, consent rules, and call outcomes.
+        </p>
       </div>
 
       <div className="rounded-xl border border-border bg-card p-4">
@@ -127,10 +138,68 @@ export function TelecallingPage() {
               campaigns.map((camp) => (
                 <div
                   key={camp.id}
-                  className="flex items-center justify-between rounded-lg border border-border p-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2.5"
                 >
-                  <span className="font-medium">{camp.name}</span>
-                  <span className="rounded bg-muted px-2 py-0.5 text-xs">{camp.status}</span>
+                  {editingId === camp.id ? (
+                    <div className="flex flex-1 flex-wrap items-center gap-2">
+                      <input
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="rounded border border-border bg-background px-2 py-1 text-sm"
+                      />
+                      <select
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value)}
+                        className="rounded border border-border bg-background px-2 py-1 text-xs"
+                      >
+                        <option value="draft">draft</option>
+                        <option value="running">running</option>
+                        <option value="paused">paused</option>
+                        <option value="completed">completed</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          editCampaignMutation.mutate({
+                            id: camp.id,
+                            name: editName,
+                            status: editStatus,
+                          })
+                        }
+                        className="rounded bg-primary p-1 text-primary-foreground"
+                        aria-label="Save campaign"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="rounded border border-border p-1"
+                        aria-label="Cancel edit"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="font-medium">{camp.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-muted px-2 py-0.5 text-xs">{camp.status}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(camp.id);
+                            setEditName(camp.name);
+                            setEditStatus(camp.status);
+                          }}
+                          className="rounded border border-border p-1 hover:bg-muted"
+                          aria-label={`Edit ${camp.name}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))
             )}
