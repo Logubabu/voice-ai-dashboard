@@ -9,7 +9,7 @@ import { Badge, Button, Card, EmptyState, Input, PageHeader, Textarea } from "@/
 const DEFAULT_LLM_MODELS: Record<string, string> = {
   ollama: "llama3.2:3b",
   groq: "llama-3.3-70b-versatile",
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-2.5-flash",
   openai: "gpt-4o-mini",
   cerebras: "llama-3.3-70b",
   huggingface: "meta-llama/Llama-3.1-8B-Instruct",
