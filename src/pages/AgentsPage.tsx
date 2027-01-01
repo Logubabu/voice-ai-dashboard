@@ -1,19 +1,36 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Plus, Power, Trash2 } from "lucide-react";
+import { Copy, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { agentApi, kbApi } from "@/services/api";
+import type { Agent } from "@/types";
 import { extractApiError } from "@/utils";
 import { Badge, Button, Card, EmptyState, Input, PageHeader, Textarea } from "@/components/ui";
+
+const SUPPORTED_LANGUAGES = [
+  { code: "en-US", label: "English (US)" },
+  { code: "en-IN", label: "English (India)" },
+  { code: "hi-IN", label: "Hindi (hi-IN)" },
+  { code: "ta-IN", label: "Tamil (ta-IN)" },
+  { code: "te-IN", label: "Telugu (te-IN)" },
+  { code: "kn-IN", label: "Kannada (kn-IN)" },
+  { code: "ml-IN", label: "Malayalam (ml-IN)" },
+  { code: "es-ES", label: "Spanish (es-ES)" },
+  { code: "fr-FR", label: "French (fr-FR)" },
+  { code: "de-DE", label: "German (de-DE)" },
+  { code: "ja-JP", label: "Japanese (ja-JP)" },
+  { code: "ar-SA", label: "Arabic (ar-SA)" },
+];
 
 export function AgentsPage() {
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
+  const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [language, setLanguage] = useState("en-US");
   const [systemPrompt, setSystemPrompt] = useState(
-    "You are a concise, helpful voice assistant. Answer clearly using knowledge base context when available.",
+    "You are a concise, helpful voice assistant. Answer clearly using knowledge base context when available."
   );
   const [welcomeMessage, setWelcomeMessage] = useState("Hello! How can I assist you today?");
   const [llmProvider, setLlmProvider] = useState("ollama");
@@ -22,43 +39,83 @@ export function AgentsPage() {
   const [ttsProvider, setTtsProvider] = useState("piper");
   const [kbId, setKbId] = useState("");
 
-  const { data: agents = [], isLoading } = useQuery({ queryKey: ["agents"], queryFn: agentApi.list });
+  const { data: agents = [], isLoading } = useQuery({
+    queryKey: ["agents"],
+    queryFn: agentApi.list,
+  });
   const { data: kbs = [] } = useQuery({ queryKey: ["kbs"], queryFn: kbApi.list });
 
-  const createMut = useMutation({
+  const resetForm = () => {
+    setEditingAgentId(null);
+    setName("");
+    setDescription("");
+    setLanguage("en-US");
+    setLlmProvider("ollama");
+    setLlmModel("llama3.2:3b");
+    setSttProvider("faster_whisper");
+    setTtsProvider("piper");
+    setWelcomeMessage("Hello! How can I assist you today?");
+    setSystemPrompt(
+      "You are a concise, helpful voice assistant. Answer clearly using knowledge base context when available."
+    );
+    setKbId("");
+    setError("");
+  };
+
+  const openEdit = (agent: Agent) => {
+    setEditingAgentId(agent.id);
+    setName(agent.name);
+    setDescription(agent.description || "");
+    setLanguage(agent.language || "en-US");
+    setLlmProvider(agent.configuration?.llm_provider || "ollama");
+    setLlmModel(agent.configuration?.llm_model || "llama3.2:3b");
+    setSttProvider(agent.configuration?.stt_provider || "faster_whisper");
+    setTtsProvider(agent.configuration?.tts_provider || "piper");
+    setWelcomeMessage(
+      agent.configuration?.welcome_message || "Hello! How can I assist you today?"
+    );
+    setSystemPrompt(agent.configuration?.system_prompt || "");
+    setKbId(agent.configuration?.knowledge_base_ids?.[0] || "");
+    setError("");
+    setShowForm(true);
+  };
+
+  const buildPayload = () => ({
+    name,
+    description,
+    language,
+    is_active: true,
+    configuration: {
+      system_prompt: systemPrompt,
+      welcome_message: welcomeMessage,
+      conversation_rules: "",
+      llm_provider: llmProvider,
+      llm_model: llmModel,
+      stt_provider: sttProvider,
+      tts_provider: ttsProvider,
+      voice_id: "default",
+      speech_speed: 1.0,
+      temperature: 0.3,
+      max_tokens: 512,
+      max_response_duration_seconds: 60,
+      interruption_enabled: true,
+      silence_timeout_seconds: 1.2,
+      enable_web_search: false,
+      enable_recording: false,
+      knowledge_base_ids: kbId ? [kbId] : [],
+      enabled_tool_ids: [],
+    },
+  });
+
+  const saveMut = useMutation({
     mutationFn: () =>
-      agentApi.create({
-        name,
-        description,
-        language,
-        is_active: true,
-        configuration: {
-          system_prompt: systemPrompt,
-          welcome_message: welcomeMessage,
-          conversation_rules: "",
-          llm_provider: llmProvider,
-          llm_model: llmModel,
-          stt_provider: sttProvider,
-          tts_provider: ttsProvider,
-          voice_id: "default",
-          speech_speed: 1.0,
-          temperature: 0.3,
-          max_tokens: 512,
-          max_response_duration_seconds: 60,
-          interruption_enabled: true,
-          silence_timeout_seconds: 1.2,
-          enable_web_search: false,
-          enable_recording: false,
-          knowledge_base_ids: kbId ? [kbId] : [],
-          enabled_tool_ids: [],
-        },
-      }),
+      editingAgentId
+        ? agentApi.update(editingAgentId, buildPayload())
+        : agentApi.create(buildPayload()),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["agents"] });
       setShowForm(false);
-      setName("");
-      setDescription("");
-      setError("");
+      resetForm();
     },
     onError: (err) => setError(extractApiError(err)),
   });
@@ -82,9 +139,19 @@ export function AgentsPage() {
     <div>
       <PageHeader
         title="Voice Agents"
-        description="Configure independent AI voice agents with open-source default providers."
+        description="Configure independent AI voice agents with open-source default providers and multi-language support."
         actions={
-          <Button onClick={() => setShowForm((v) => !v)}>
+          <Button
+            onClick={() => {
+              if (showForm) {
+                setShowForm(false);
+                resetForm();
+              } else {
+                resetForm();
+                setShowForm(true);
+              }
+            }}
+          >
             <Plus className="h-4 w-4" /> {showForm ? "Close" : "New Agent"}
           </Button>
         }
@@ -92,7 +159,9 @@ export function AgentsPage() {
 
       {showForm && (
         <Card className="mb-6 p-6">
-          <h2 className="mb-4 text-base font-semibold">Create Voice Agent</h2>
+          <h2 className="mb-4 text-base font-semibold">
+            {editingAgentId ? "Edit Voice Agent" : "Create Voice Agent"}
+          </h2>
           {error && (
             <div className="mb-4 rounded-lg bg-destructive/15 px-3 py-2 text-xs text-destructive">
               {error}
@@ -101,15 +170,33 @@ export function AgentsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium">Agent Name</label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Support Assistant" />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Support Assistant"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium">Language</label>
-              <Input value={language} onChange={(e) => setLanguage(e.target.value)} />
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="md:col-span-2">
               <label className="mb-1 block text-xs font-medium">Description</label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Handles customer support calls" />
+              <Input
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Handles customer support calls"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium">LLM Provider</label>
@@ -136,7 +223,10 @@ export function AgentsPage() {
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 <option value="faster_whisper">faster-whisper (Local OSS)</option>
+                <option value="tiny_asr">Tiny ASR (Local Low-Latency OSS)</option>
                 <option value="whisper_cpp">whisper.cpp (Local OSS)</option>
+                <option value="sarvam">Sarvam (Optional Multilingual)</option>
+                <option value="groq">Groq Whisper (Optional)</option>
                 <option value="deepgram">Deepgram (Optional)</option>
               </select>
             </div>
@@ -148,7 +238,10 @@ export function AgentsPage() {
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 <option value="piper">Piper (Local OSS)</option>
+                <option value="omni_voice">Omni Voice (Local Multilingual OSS)</option>
+                <option value="sarvam">Sarvam Bulbul (Optional)</option>
                 <option value="elevenlabs">ElevenLabs (Optional)</option>
+                <option value="cartesia">Cartesia (Optional)</option>
                 <option value="openai">OpenAI TTS (Optional)</option>
               </select>
             </div>
@@ -173,13 +266,29 @@ export function AgentsPage() {
             </div>
             <div className="md:col-span-2">
               <label className="mb-1 block text-xs font-medium">System Prompt</label>
-              <Textarea rows={3} value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)} />
+              <Textarea
+                rows={3}
+                value={systemPrompt}
+                onChange={(e) => setSystemPrompt(e.target.value)}
+              />
             </div>
           </div>
           <div className="mt-4 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-            <Button onClick={() => createMut.mutate()} disabled={!name.trim() || createMut.isPending}>
-              {createMut.isPending ? "Saving..." : "Create Agent"}
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowForm(false);
+                resetForm();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={() => saveMut.mutate()} disabled={!name.trim() || saveMut.isPending}>
+              {saveMut.isPending
+                ? "Saving..."
+                : editingAgentId
+                  ? "Save Changes"
+                  : "Create Agent"}
             </Button>
           </div>
         </Card>
@@ -215,10 +324,18 @@ export function AgentsPage() {
                 </div>
               </div>
               <div className="mt-5 flex items-center gap-2 border-t border-border pt-3">
+                <Button size="sm" variant="outline" onClick={() => openEdit(agent)}>
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Button>
                 <Button size="sm" variant="outline" onClick={() => toggleMut.mutate(agent.id)}>
                   <Power className="h-3.5 w-3.5" /> {agent.is_active ? "Disable" : "Enable"}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => duplicateMut.mutate(agent.id)} aria-label="Duplicate">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => duplicateMut.mutate(agent.id)}
+                  aria-label="Duplicate"
+                >
                   <Copy className="h-3.5 w-3.5" />
                 </Button>
                 <Button
