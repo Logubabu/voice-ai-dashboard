@@ -6,6 +6,16 @@ import type { Agent } from "@/types";
 import { extractApiError } from "@/utils";
 import { Badge, Button, Card, EmptyState, Input, PageHeader, Textarea } from "@/components/ui";
 
+const DEFAULT_LLM_MODELS: Record<string, string> = {
+  ollama: "llama3.2:3b",
+  groq: "llama-3.3-70b-versatile",
+  gemini: "gemini-2.0-flash",
+  openai: "gpt-4o-mini",
+  cerebras: "llama-3.3-70b",
+  huggingface: "meta-llama/Llama-3.1-8B-Instruct",
+  openrouter: "meta-llama/llama-3.3-70b-instruct:free",
+};
+
 const SUPPORTED_LANGUAGES = [
   { code: "en-US", label: "English (US)" },
   { code: "en-IN", label: "English (India)" },
@@ -213,7 +223,13 @@ export function AgentsPage() {
               <label className="mb-1 block text-xs font-medium">LLM Provider</label>
               <select
                 value={llmProvider}
-                onChange={(e) => setLlmProvider(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setLlmProvider(next);
+                  if (DEFAULT_LLM_MODELS[next]) {
+                    setLlmModel(DEFAULT_LLM_MODELS[next]);
+                  }
+                }}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
                 {llmOptions.length === 0 ? (
