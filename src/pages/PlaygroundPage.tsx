@@ -42,8 +42,10 @@ export function PlaygroundPage() {
   const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
-    if (!selectedAgentId && agents.length > 0) {
+    if (agents.length > 0 && !agents.some((a) => a.id === selectedAgentId)) {
       setSelectedAgentId(agents[0].id);
+    } else if (agents.length === 0 && selectedAgentId) {
+      setSelectedAgentId("");
     }
   }, [agents, selectedAgentId]);
 
