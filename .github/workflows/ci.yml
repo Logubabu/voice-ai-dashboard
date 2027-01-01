@@ -10,16 +10,12 @@ jobs:
   frontend-quality:
     name: Dashboard Lint, Typecheck, Tests & Build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
       - name: ESLint
@@ -33,15 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-coverage
-          path: frontend/coverage/lcov.info
-
-  docker-build:
-    needs: frontend-quality
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build Dashboard Docker image
-        run: docker build -t mithra-ai-dashboard:${{ github.sha }} ./frontend
+          path: coverage/lcov.info
 
   sonarqube:
     name: SonarQube Analysis
@@ -58,5 +46,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: frontend-coverage
-          path: frontend/coverage
+          path: coverage
       - uses: SonarSource/sonarqube-scan-action@v4
