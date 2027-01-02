@@ -47,6 +47,10 @@ export function AgentsPage() {
   const [llmModel, setLlmModel] = useState("llama3.2:3b");
   const [sttProvider, setSttProvider] = useState("faster_whisper");
   const [ttsProvider, setTtsProvider] = useState("piper");
+  const [sttFallbacks, setSttFallbacks] = useState("");
+  const [llmFallbacks, setLlmFallbacks] = useState("");
+  const [ttsFallbacks, setTtsFallbacks] = useState("");
+  const [providerTimeout, setProviderTimeout] = useState(8);
   const [noiseCancellation, setNoiseCancellation] = useState("rnnoise");
   const [kbId, setKbId] = useState("");
 
@@ -75,6 +79,10 @@ export function AgentsPage() {
     setLlmModel("llama3.2:3b");
     setSttProvider("faster_whisper");
     setTtsProvider("piper");
+    setSttFallbacks("");
+    setLlmFallbacks("");
+    setTtsFallbacks("");
+    setProviderTimeout(8);
     setWelcomeMessage("Hello! How can I assist you today?");
     setSystemPrompt(
       "You are a concise, helpful voice assistant. Answer clearly using knowledge base context when available."
@@ -92,6 +100,10 @@ export function AgentsPage() {
     setLlmModel(agent.configuration?.llm_model || "llama3.2:3b");
     setSttProvider(agent.configuration?.stt_provider || "faster_whisper");
     setTtsProvider(agent.configuration?.tts_provider || "piper");
+    setSttFallbacks((agent.configuration?.stt_fallback_providers || []).join(", "));
+    setLlmFallbacks((agent.configuration?.llm_fallback_providers || []).join(", "));
+    setTtsFallbacks((agent.configuration?.tts_fallback_providers || []).join(", "));
+    setProviderTimeout(agent.configuration?.provider_timeout_seconds || 8);
     setWelcomeMessage(
       agent.configuration?.welcome_message || "Hello! How can I assist you today?"
     );
@@ -114,6 +126,19 @@ export function AgentsPage() {
       llm_model: llmModel,
       stt_provider: sttProvider,
       tts_provider: ttsProvider,
+      stt_fallback_providers: sttFallbacks
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      llm_fallback_providers: llmFallbacks
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      tts_fallback_providers: ttsFallbacks
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      provider_timeout_seconds: providerTimeout,
       voice_id: "default",
       speech_speed: 1.0,
       temperature: 0.3,
@@ -264,6 +289,40 @@ export function AgentsPage() {
                   ))
                 )}
               </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">LLM Fallback Providers (comma-separated)</label>
+              <Input
+                placeholder="e.g. groq, openrouter"
+                value={llmFallbacks}
+                onChange={(e) => setLlmFallbacks(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">STT Fallback Providers (comma-separated)</label>
+              <Input
+                placeholder="e.g. tiny_asr, vosk"
+                value={sttFallbacks}
+                onChange={(e) => setSttFallbacks(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">TTS Fallback Providers (comma-separated)</label>
+              <Input
+                placeholder="e.g. piper, kokoro_82m"
+                value={ttsFallbacks}
+                onChange={(e) => setTtsFallbacks(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">Provider Timeout (seconds)</label>
+              <Input
+                type="number"
+                min={1}
+                max={60}
+                value={providerTimeout}
+                onChange={(e) => setProviderTimeout(Number(e.target.value) || 8)}
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium">TTS Provider</label>

@@ -50,6 +50,10 @@ export interface AgentConfiguration {
   llm_model: string;
   stt_provider: string;
   tts_provider: string;
+  stt_fallback_providers?: string[];
+  llm_fallback_providers?: string[];
+  tts_fallback_providers?: string[];
+  provider_timeout_seconds?: number;
   voice_id: string;
   speech_speed: number;
   temperature: number;

@@ -19,6 +19,15 @@ export function IntegrationsPage() {
     queryKey: ["telephony-adapters"],
     queryFn: integrationApi.telephonyAdapters,
   });
+  const {
+    data: uptimeData,
+    isLoading: uptimeLoading,
+    isError: uptimeError,
+  } = useQuery({
+    queryKey: ["provider-uptime"],
+    queryFn: publicApi.getProviderUptime,
+    refetchInterval: 15000,
+  });
 
   const createMut = useMutation({
     mutationFn: () =>
@@ -45,6 +54,82 @@ export function IntegrationsPage() {
         title="Integrations & Providers"
         description="Inspect live AI provider health, optional telephony adapters, and encrypted connector credentials."
       />
+
+      <Card className="mb-6 p-5">
+        <h2 className="mb-4 text-sm font-semibold">Provider Uptime & Failover History</h2>
+        {uptimeLoading ? (
+          <p className="text-xs text-muted-foreground">Loading provider uptime metrics...</p>
+        ) : uptimeError ? (
+          <p className="text-xs text-destructive">Unable to load provider uptime metrics.</p>
+        ) : (
+          <div className="space-y-4">
+            {(uptimeData?.circuits || []).length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No live voice turns recorded yet. Uptime and circuit-breaker metrics appear here once calls run.
+              </p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {uptimeData?.circuits.map((c) => (
+                  <div
+                    key={`${c.category}-${c.provider}`}
+                    className="rounded-lg border border-border p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold">
+                        {c.category.toUpperCase()} · {c.provider}
+                      </span>
+                      <Badge
+                        tone={
+                          c.circuit_state === "closed"
+                            ? "success"
+                            : c.circuit_state === "half_open"
+                              ? "warning"
+                              : "default"
+                        }
+                      >
+                        {c.circuit_state} ({c.uptime_pct}%)
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">
+                      Attempts: {c.total_attempts} · Failures: {c.total_failures}
+                      {c.last_latency_ms !== null ? ` · ${c.last_latency_ms} ms` : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(uptimeData?.switch_logs || []).length > 0 && (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/50 text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2">Category</th>
+                      <th className="px-3 py-2">From</th>
+                      <th className="px-3 py-2">To</th>
+                      <th className="px-3 py-2">Reason</th>
+                      <th className="px-3 py-2">Latency</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {uptimeData?.switch_logs.map((log) => (
+                      <tr key={log.id} className="border-t border-border">
+                        <td className="px-3 py-2 uppercase">{log.category}</td>
+                        <td className="px-3 py-2">{log.from_provider}</td>
+                        <td className="px-3 py-2 font-medium">{log.to_provider}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{log.reason}</td>
+                        <td className="px-3 py-2">
+                          {log.latency_ms !== null ? `${log.latency_ms} ms` : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
 
       <Card className="mb-6 p-5">
         <h2 className="mb-4 text-sm font-semibold">AI & Search Provider Status</h2>

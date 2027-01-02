@@ -78,6 +78,27 @@ export const publicApi = {
   getConfig: async (): Promise<PublicConfig> => (await http.get("/config/public")).data,
   getProviderHealth: async (): Promise<{ providers: ProviderHealth[] }> =>
     (await http.get("/health/providers")).data,
+  getProviderUptime: async (): Promise<{
+    circuits: Array<{
+      category: string;
+      provider: string;
+      circuit_state: string;
+      uptime_pct: number;
+      total_attempts: number;
+      total_failures: number;
+      last_latency_ms: number | null;
+      last_error: string | null;
+    }>;
+    switch_logs: Array<{
+      id: string;
+      category: string;
+      from_provider: string;
+      to_provider: string;
+      reason: string;
+      latency_ms: number | null;
+      created_at: string;
+    }>;
+  }> => (await http.get("/health/providers/uptime")).data,
 };
 
 export const authApi = {
