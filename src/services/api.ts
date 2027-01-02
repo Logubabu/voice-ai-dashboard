@@ -18,6 +18,16 @@ import type {
   User,
 } from "@/types";
 
+let inMemoryAccessToken: string | null = null;
+
+export function getInMemoryAccessToken(): string | null {
+  return inMemoryAccessToken;
+}
+
+export function setInMemoryAccessToken(token: string | null): void {
+  inMemoryAccessToken = token;
+}
+
 export const http = axios.create({
   baseURL: apiConfig.baseUrl,
   timeout: apiConfig.timeoutMs,
@@ -25,9 +35,8 @@ export const http = axios.create({
 });
 
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem("mithra_access_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (inMemoryAccessToken) {
+    config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
   }
   return config;
 });
@@ -44,7 +53,7 @@ http.interceptors.response.use(
           refreshPromise = http
             .post<{ access_token: string }>("/auth/refresh", {})
             .then((r) => {
-              localStorage.setItem("mithra_access_token", r.data.access_token);
+              setInMemoryAccessToken(r.data.access_token);
               return r.data.access_token;
             })
             .catch(() => null)
